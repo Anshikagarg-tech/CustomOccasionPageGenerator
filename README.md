@@ -1,6 +1,6 @@
   # Custom Occasion Page Generator
 
-A web-based application designed to help users create personalized occasion pages for celebrations and special events
+A web-based application designed to help users create personalized occasion pages for celebrations and special events.
 
 ## 1. Project Overview
 
