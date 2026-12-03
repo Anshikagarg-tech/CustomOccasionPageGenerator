@@ -39,38 +39,52 @@ Create beautiful, personalized occasion pages for the people who matter most.
 - File upload and media handling
 
 ---
-
 ## 📁 Project Structure
 
 ```text
 CustomOccasionPageGenerator/
 │
-├── backend/
-│   ├── src/
-│   │   └── main/
-│   │       └── java/com/occasion/
-│   │           ├── config/
-│   │           ├── controller/
-│   │           ├── dto/
-│   │           ├── entity/
-│   │           └── service/
-│   └── pom.xml
+├── src/
+│   ├── main/
+│   │   ├── java/occasion_generator/
+│   │   │   ├── config/
+│   │   │   ├── controller/
+│   │   │   │   ├── media/
+│   │   │   │   ├── page/
+│   │   │   │   ├── publicpage/
+│   │   │   │   ├── qr/
+│   │   │   │   └── template/
+│   │   │   ├── dto/
+│   │   │   ├── entity/
+│   │   │   ├── repository/
+│   │   │   └── service/
+│   │   └── resources/
+│   │       ├── static/
+│   │       │   ├── css/
+│   │       │   └── images/
+│   │       ├── templates/occasion/
+│   │       └── application.properties
+│   │
+│   └── test/java/
 │
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── styles/
-│   │       └── global.css
-│   ├── index.html
-│   ├── package.json
-│   └── package-lock.json
-│
+├── pom.xml
+├── .gitignore
 └── README.md
 ```
 
----
+## 👨‍💻 Member 3 — Contributions
 
+- **Media Management:** Image upload and media handling.
+- **Template Management:** Romantic, Premium and Colorful occasion templates.
+- **Public Page Rendering:** Display published occasion pages.
+- **QR Code Generation:** Generate QR codes for sharing occasion pages.
+
+### Backend Modules
+
+- MediaController and MediaService
+- TemplateController and TemplateService
+- PublicPageController and PublicPageService
+- QRController and QRService
 ## 🚀 Getting Started
 
 ### Prerequisites
