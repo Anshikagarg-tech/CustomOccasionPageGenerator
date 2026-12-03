@@ -164,6 +164,23 @@ The application provides REST APIs for managing occasion pages and templates.
 
 ### Templates
 
+## 📊 Creator Dashboard
+
+The Creator Dashboard provides a centralized interface for managing personalized occasion pages.
+
+### Dashboard Highlights
+
+- **Overview Statistics:** Displays page counts and publishing activity.
+- **Page Management:** View and organize created occasion pages.
+- **Search & Filters:** Quickly find pages using search and filtering options.
+- **Page Actions:** Access options to edit, duplicate, publish, unpublish, and delete pages.
+- **Interactive Feedback:** Provides notifications, confirmation dialogs, and loading states.
+- **Responsive Design:** Offers a user-friendly experience across desktop and mobile screens.
+
+### Dashboard Implementation
+
+
+
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/templates` | Retrieve active templates |
