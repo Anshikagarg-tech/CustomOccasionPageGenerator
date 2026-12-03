@@ -8,7 +8,7 @@ The **Custom Occasion Page Generator** aims to simplify the process of creating 
 
 The project is developed as a collaborative team effort using Java-based backend technologies and web development tools.
 
-## 2. Key Features
+## 2. Key Feature
 
 - **Occasion Page Creation:** Create personalized pages for special occasions.
 - **Template Selection:** Choose from available page designs.
