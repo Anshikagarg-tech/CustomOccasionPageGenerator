@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Creator Dashboard for the Custom Occasion Page Generator">
+  <title>Creator Dashboard | Occasion Generator</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <!-- ==================== APP SHELL ==================== -->
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo" aria-hidden="true">OC</span>
+        <span class="sidebar__title">Occasion<br>Generator</span>
+      </div>
+
+      <nav class="sidebar__nav">
+        <ul class="nav-list">
+          <li><a href="#dashboard" class="nav-link nav-link--active" aria-current="page">
+            <span class="nav-link__icon" aria-hidden="true">&#9632;</span> Dashboard</a></li>
+          <li><a href="#" class="nav-link" data-action="nav-placeholder">
+            <span class="nav-link__icon" aria-hidden="true">&#43;</span> New Occasion</a></li>
+          <li><a href="#" class="nav-link" data-action="nav-placeholder">
+            <span class="nav-link__icon" aria-hidden="true">&#9881;</span> Settings</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__mock-badge">
+        <span class="mock-badge" id="mockModeBadge" title="Dashboard is running on temporary mock data. No database operations are performed.">MOCK MODE</span>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
+          <span class="hamburger" aria-hidden="true"></span>
+        </button>
+
+        <div class="topbar__brand">
+          <span class="topbar__logo" aria-hidden="true">OC</span>
+          <span class="topbar__title">Creator Dashboard</span>
+        </div>
+
+        <div class="topbar__search">
+          <label class="visually-hidden" for="searchInput">Search occasion pages</label>
+          <input type="search" id="searchInput" class="search-input"
+                 placeholder="Search by title, type or URL&hellip;" autocomplete="off">
+        </div>
+
+        <div class="topbar__profile" id="creatorProfile">
+          <!-- Filled by dashboard-render.js -->
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="content" id="mainContent">
+
+        <!-- Welcome -->
+        <section class="welcome-section" aria-labelledby="welcomeHeading">
+          <h1 class="welcome-section__heading" id="welcomeHeading">Welcome back, <span id="creatorName">Creator</span></h1>
+          <p class="welcome-section__sub">Manage your occasion pages, publishing and audience reach from one place.</p>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats-grid" id="statsGrid" aria-label="Dashboard statistics">
+          <!-- Filled by dashboard-render.js -->
+        </section>
+
+        <!-- Toolbar -->
+        <section class="toolbar" aria-label="Page list controls">
+          <div class="toolbar__filters" role="group" aria-label="Filter by publication status">
+            <button class="filter-chip is-active" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-chip" data-filter="published" aria-pressed="false">Published</button>
+            <button class="filter-chip" data-filter="draft" aria-pressed="false">Drafts</button>
+          </div>
+          <div class="toolbar__meta">
+            <span id="resultCount" class="result-count" role="status">0 pages</span>
+            <button class="btn btn--primary" id="newPageBtn">&#43; New Occasion</button>
+          </div>
+        </section>
+
+        <!-- Loading -->
+        <div class="loading-indicator" id="loadingIndicator" role="status" aria-live="polite" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading your occasion pages&hellip;</p>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-state__icon" aria-hidden="true">&#128441;</div>
+          <h2 class="empty-state__heading">No occasion pages yet</h2>
+          <p class="empty-state__text" id="emptyStateText">
+            Create your first occasion page and it will appear here.</p>
+          <button class="btn btn--primary" id="emptyNewPageBtn">&#43; Create your first page</button>
+        </div>
+
+        <!-- Cards -->
+        <section class="cards-grid" id="cardsGrid" aria-label="Your occasion pages">
+          <!-- Filled by dashboard-render.js -->
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Occasion Generator &mdash; Member 4 Creator Dashboard (Phase 1, mock data)</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true"
+       aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__panel">
+      <h2 class="modal__title" id="confirmModalTitle">Are you sure?</h2>
+      <p class="modal__message" id="confirmModalMessage"></p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" id="confirmCancelBtn" data-modal-close>Cancel</button>
+        <button class="btn btn--danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT MODAL (MOCK, Phase 1) ==================== -->
+  <div class="modal" id="editModal" role="dialog" aria-modal="true"
+       aria-labelledby="editModalTitle" hidden>
+    <div class="modal__backdrop" data-edit-close></div>
+    <div class="modal__panel">
+      <h2 class="modal__title" id="editModalTitle">Edit occasion</h2>
+      <form id="editForm">
+        <div class="form-field">
+          <label class="form-label" for="editTitle">Title</label>
+          <input class="form-input" type="text" id="editTitle" name="title" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="editType">Occasion type</label>
+          <select class="form-select" id="editType" name="type"></select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="editTheme">Theme</label>
+          <select class="form-select" id="editTheme" name="theme"></select>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" id="editCancelBtn" data-edit-close>Cancel</button>
+          <button type="submit" class="btn btn--primary" id="editSaveBtn">Save changes</button>
+        </div>
+      </form>
+      <p class="modal__note">Mock mode: changes are saved to this browser session only, never to a database.</p>
+    </div>
+  </div>
+
+  <!-- ==================== TOASTS ==================== -->
+  <div class="toast-region" id="toastRegion" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Scripts: order matters -->
+  <script src="js/dashboard/notifications.js"></script>
+  <script src="js/dashboard/mock-data.js"></script>
+  <script src="js/dashboard/api-service.js"></script>
+  <script src="js/dashboard/dashboard-render.js"></script>
+  <script src="js/dashboard/dashboard-actions.js"></script>
+  <script src="js/dashboard/dashboard.js"></script>
+</body>
+</html>
