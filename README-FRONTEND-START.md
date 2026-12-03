@@ -1,0 +1,1 @@
+Frontend setup: see `frontend/README.md`. The existing `backend/` directory was retained from the uploaded ZIP and left unchanged. Start backend and frontend in separate terminals after API integration is configured.
