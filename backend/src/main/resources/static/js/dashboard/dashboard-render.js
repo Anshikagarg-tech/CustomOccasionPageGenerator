@@ -49,9 +49,10 @@
     stats: function (pages) {
       var host = $('#statsGrid');
       if (!host) return;
-      var published = pages.filter(function (p) { return p.status === 'published'; }).length;
-      var drafts = pages.filter(function (p) { return p.status === 'draft'; }).length;
-      var views = pages.reduce(function (sum, p) { return sum + (p.views || 0); }, 0);
+      var isPub = function (p) { return String(p.status).toUpperCase() === 'PUBLISHED'; };
+      var published = pages.filter(isPub).length;
+      var drafts = pages.filter(function (p) { return !isPub(p); }).length;
+      var views = pages.reduce(function (sum, p) { return sum + (p.viewCount || 0); }, 0);
 
       var cards = [
         { label: 'Total Pages', value: pages.length, cls: '' },
@@ -90,10 +91,9 @@
       if (!pages.length) {
         grid.innerHTML = '';
         if (empty) {
-          var searching = hasActiveFilter;
           var text = $('#emptyStateText');
           if (text) {
-            text.textContent = searching
+            text.textContent = hasActiveFilter
                 ? 'No occasion pages match your search or filter. Try different keywords or clear the filter.'
                 : 'Create your first occasion page and it will appear here.';
           }
@@ -104,30 +104,40 @@
       if (empty) empty.hidden = true;
 
       grid.innerHTML = pages.map(function (p) {
-        var statusLabel = p.status === 'published' ? 'Published' : 'Draft';
+        // Real backend uses DRAFT / PUBLISHED (uppercase); mock mirrors it.
+        var isPublished = String(p.status).toUpperCase() === 'PUBLISHED';
+        var statusClass = isPublished ? 'published' : 'draft';
+        var statusLabel = isPublished ? 'Published' : 'Draft';
+        var created = (p.createdAt || '').slice(0, 10);
+        var accent = String(p.templateCode || 'default').replace(/[^a-z0-9-]/gi, '');
         return '' +
         '<article class="occasion-card" data-id="' + esc(p.id) + '">' +
-          '<div class="occasion-card__accent occasion-card__accent--theme-' + esc(p.theme) + '"></div>' +
+          '<div class="occasion-card__accent occasion-card__accent--' + esc(accent) + '"></div>' +
           '<div class="occasion-card__body">' +
             '<div class="occasion-card__header">' +
               '<h3 class="occasion-card__title">' + esc(p.title) + '</h3>' +
-              '<span class="status-pill status-pill--' + esc(p.status) + '">' + statusLabel + '</span>' +
+              '<span class="status-pill status-pill--' + statusClass + '">' + statusLabel + '</span>' +
             '</div>' +
             '<div class="occasion-card__meta">' +
-              '<div class="meta-row">Type: <strong>' + esc(p.type) + '</strong></div>' +
-              '<div class="meta-row">Theme: <strong>' + esc(p.theme) + '</strong></div>' +
-              '<div class="meta-row">Created: <strong>' + esc(p.createdAt) + '</strong></div>' +
-              '<div class="meta-row">URL: <span class="occasion-card__slug">/' + esc(p.slug) + '</span></div>' +
+              '<div class="meta-row">Type: <strong>' + esc(p.occasionType) + '</strong></div>' +
+              '<div class="meta-row">Template: <strong>' + esc(p.templateName || p.templateCode || '—') + '</strong></div>' +
+              '<div class="meta-row">Recipient: <strong>' + esc(p.recipientName || '—') + '</strong></div>' +
+              '<div class="meta-row">Event date: <strong>' + esc(p.eventDate || 'TBD') + '</strong></div>' +
+              '<div class="meta-row">Created: <strong>' + esc(created) + '</strong></div>' +
+              '<div class="meta-row">URL: <span class="occasion-card__slug">/p/' + esc(p.slug) + '</span></div>' +
             '</div>' +
-            '<div class="occasion-card__views">&#128065; ' + esc(p.views || 0) + ' views</div>' +
+            '<div class="occasion-card__views">&#128065; ' + esc(p.viewCount || 0) + ' views</div>' +
           '</div>' +
           '<div class="occasion-card__actions">' +
             '<button class="card-action" data-action="view" data-id="' + esc(p.id) + '">View</button>' +
             '<button class="card-action" data-action="edit" data-id="' + esc(p.id) + '">Edit</button>' +
             '<button class="card-action" data-action="duplicate" data-id="' + esc(p.id) + '">Duplicate</button>' +
-            (p.status === 'draft'
-              ? '<button class="card-action card-action--publish" data-action="publish" data-id="' + esc(p.id) + '">Publish</button>'
-              : '<button class="card-action card-action--unpublish" data-action="unpublish" data-id="' + esc(p.id) + '">Unpublish</button>') +
+            (isPublished
+              ? '<button class="card-action card-action--unpublish" data-action="unpublish" data-id="' + esc(p.id) + '">Unpublish</button>'
+              : '<button class="card-action card-action--publish" data-action="publish" data-id="' + esc(p.id) + '">Publish</button>') +
+            (isPublished && p.qrCodeUrl
+              ? '<a class="card-action" href="' + esc(p.qrCodeUrl) + '" download>QR code</a>'
+              : '') +
             '<button class="card-action card-action--danger" data-action="delete" data-id="' + esc(p.id) + '">Delete</button>' +
           '</div>' +
         '</article>';

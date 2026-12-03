@@ -25,10 +25,15 @@
 
   function applyFilters() {
     var term = state.searchTerm.trim().toLowerCase();
+    var normalizedFilter =
+      state.statusFilter === 'all' ? null : state.statusFilter.toUpperCase();
     var filtered = state.pages.filter(function (p) {
+      var status = String(p.status || '').toUpperCase();
       var matchesStatus =
-        state.statusFilter === 'all' || p.status === state.statusFilter;
-      var haystack = (p.title + ' ' + p.type + ' ' + p.theme + ' ' + p.slug).toLowerCase();
+        !normalizedFilter || status === normalizedFilter;
+      var haystack = (p.title + ' ' + (p.occasionType || '') + ' ' +
+        (p.templateName || '') + ' ' + (p.templateCode || '') + ' ' +
+        (p.recipientName || '') + ' ' + p.slug).toLowerCase();
       return matchesStatus && (!term || haystack.indexOf(term) !== -1);
     });
     var hasFilter = !!term || state.statusFilter !== 'all';

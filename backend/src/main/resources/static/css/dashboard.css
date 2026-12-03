@@ -277,11 +277,9 @@ body {
   height: 6px;
   background: var(--color-primary);
 }
-.occasion-card__accent--theme-birthday { background: #ec4899; }
-.occasion-card__accent--theme-wedding { background: #8b5cf6; }
-.occasion-card__accent--theme-farewell { background: #64748b; }
-.occasion-card__accent--theme-graduation { background: #0ea5e9; }
-.occasion-card__accent--theme-corporate { background: #10b981; }
+.occasion-card__accent--birthday-classic { background: #ec4899; }
+.occasion-card__accent--anniversary-elegant { background: #8b5cf6; }
+.occasion-card__accent--default { background: var(--color-primary); }
 
 .occasion-card__body { padding: 16px; flex: 1; }
 

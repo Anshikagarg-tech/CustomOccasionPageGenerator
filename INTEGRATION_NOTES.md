@@ -1,5 +1,32 @@
 # INTEGRATION NOTES — Member 4 (Phase 2 API Contract Requests)
 
+> **UPDATE (verified against origin/backend, commit cf1e4c7):**
+> Member 2 has implemented the full REST layer. Verified endpoints:
+>
+> | Endpoint | Method | Status |
+> |---|---|---|
+> | `/api/pages?creatorEmail=` | GET | ✅ implemented (PageApiController) |
+> | `/api/pages/{id}` | GET / PUT / DELETE | ✅ implemented |
+> | `/api/pages` | POST (create) | ✅ implemented |
+> | `/api/pages/{id}/publish` | POST | ✅ implemented |
+> | `/api/pages/{id}/unpublish` | POST | ✅ implemented |
+> | `/api/pages/{id}/duplicate` | POST | ✅ implemented |
+> | `/api/pages/{id}/media`, `/media/{mediaId}` | GET / POST / DELETE | ✅ implemented |
+> | `/api/templates` | GET | ✅ implemented (TemplateApiController) |
+> | `/p/{slug}` | GET (public, tracks view) | ✅ implemented (PublicPageController) |
+>
+> The dashboard's `api-service.js` now contains real `fetch()` calls for all
+> of the above (kept off: `MOCK_MODE = true`) because origin/backend is not
+> merged into `feature/member4-dashboard` and the app still has **no main
+> class and no application.properties**, so it cannot start. After merge +
+> startup, set `MOCK_MODE = false` — no other dashboard file changes needed.
+>
+> **Still missing:** authentication/creator identity (email is a plain query
+> parameter — any email lists any creator's pages), application entry point,
+> application.properties, and the public-page Thymeleaf view templates
+> (PublicPageController returns the template *code* as the view name, but no
+> view files exist yet — Member 3 dependency).
+
 These are the contracts the Creator Dashboard needs from the rest of the
 team. **None of these endpoints exist yet.** The dashboard's
 `api-service.js` runs fully on mock data until they do.

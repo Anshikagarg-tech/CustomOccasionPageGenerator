@@ -3,125 +3,146 @@
  * api-service.js — Dashboard API service layer
  * Owner: Member 4 — Creator Dashboard
  *
- * Every dashboard data access goes through this module. The rest
- * of the UI never touches fetch() or mock data directly.
+ * CURRENT MODE: MOCK_MODE = true
+ * The backend REST layer is now fully verified on origin/backend:
+ *   PageApiController at /api/pages (GET/POST/PUT/DELETE + publish/
+ *   unpublish/duplicate/media endpoints)
+ *   PublicPageController at /p/{slug}
+ *   TemplateApiController at /api/templates
+ * … but origin/backend is NOT yet merged into this branch and the
+ * application has no main class / properties, so the app cannot run.
+ * When the team merges and the app starts, set MOCK_MODE = false
+ * and the real fetch() branches take over. No other file changes.
  *
- * CURRENT MODE: MOCK.
- *   All calls resolve from mock-data.js after simulated latency.
- *   No HTTP requests are made and nothing is persisted.
- *
- * PHASE 3 MODE (when backend APIs exist):
- *   1. Set MOCK_MODE to false.
- *   2. Fill in the ENDPOINTS map with the real URLs agreed with
- *      Member 2 / Member 3 (see INTEGRATION_NOTES.md).
- *   3. Adjust response mapping in the fetch branch of each method.
- * No UI code should need to change.
+ * NOTE: No authentication exists in the backend yet.
+ * Creator identity is passed as creatorEmail query param (dev-only).
+ * See INTEGRATION_NOTES.md for details.
  * ============================================================
  */
 (function (global) {
   'use strict';
 
-  /** Master switch. true = mock data, false = real backend. */
+  /* ---- master switch ---- */
   var MOCK_MODE = true;
 
-  /**
-   * Proposed endpoint map — LEFT EMPTY ON PURPOSE.
-   * Member 2's controller does not exist yet, so no real URLs are
-   * assumed. Phase 3 fills these in from the actual mappings.
-   */
-  var ENDPOINTS = {
-    // listPages:       'GET  /api/creator/occasions',
-    // getPage:         'GET  /api/creator/occasions/{id}',
-    // updatePage:      'PUT  /api/creator/occasions/{id}',
-    // duplicatePage:   'POST /api/creator/occasions/{id}/duplicate',
-    // deletePage:      'DELETE /api/creator/occasions/{id}',
-    // publishPage:     'POST /api/creator/occasions/{id}/publish',
-    // unpublishPage:   'POST /api/creator/occasions/{id}/unpublish',
-    // creatorProfile:  'GET  /api/creator/me',
-    // pageStats:       'GET  /api/creator/occasions/{id}/stats',
-    // publicPageUrl:   'GET  /p/{slug}'  (Member 3)
-    // qrCodeUrl:       'GET  /api/qr/{slug}'  (Member 3)
+  /* ---- Verified endpoints (from origin/backend PageApiController) ---- */
+  var BASE_URL = '';   // empty = same origin; set 'http://localhost:8080' if separate
+
+  var API = {
+    PAGES:          BASE_URL + '/api/pages',
+    PAGE:           function (id) { return BASE_URL + '/api/pages/' + id; },
+    PUBLISH:        function (id) { return BASE_URL + '/api/pages/' + id + '/publish'; },
+    UNPUBLISH:      function (id) { return BASE_URL + '/api/pages/' + id + '/unpublish'; },
+    DUPLICATE:      function (id) { return BASE_URL + '/api/pages/' + id + '/duplicate'; },
+    PUBLIC_PAGE:    function (slug) { return BASE_URL + '/p/' + slug; },
+    TEMPLATES:      BASE_URL + '/api/templates'
   };
 
+  var SIMULATE_ERROR_ON = null;
+
+  /* ---- Helpers ---- */
   function delay(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
-  /** Simulated failure rate used by tests/demo to show error toasts. */
-  var SIMULATE_ERROR_ON = null; // e.g. 'delete' to demo error handling.
+  function mockPreflight(operation) {
+    if (SIMULATE_ERROR_ON === operation) {
+      return Promise.reject(new Error(
+        'Simulated failure for "' + operation + '" — no server call attempted.'));
+    }
+    return null;
+  }
 
   function mockRespond(operation, data) {
     return delay(MockData.LATENCY).then(function () {
       if (SIMULATE_ERROR_ON === operation) {
-        throw new Error('Simulated failure for "' + operation +
-          '" (mock layer only — nothing was attempted on the server).');
+        throw new Error('Simulated failure for "' + operation + '" — no server call attempted.');
       }
       return data;
     });
   }
 
-  /** Rejects BEFORE any mutation if an error is being simulated. */
-  function mockPreflight(operation) {
-    if (SIMULATE_ERROR_ON === operation) {
-      return Promise.reject(new Error('Simulated failure for "' + operation +
-        '" (mock layer only — nothing was attempted on the server).'));
+  /**
+   * Wraps a fetch() call: applies JSON body, parses response,
+   * and throws a readable error on non-2xx.
+   */
+  function apiFetch(url, options) {
+    var opts = Object.assign({ headers: { 'Content-Type': 'application/json' } }, options);
+    if (opts.body && typeof opts.body === 'object') {
+      opts.body = JSON.stringify(opts.body);
     }
-    return null;
+    return fetch(url, opts).then(function (res) {
+      if (res.status === 204) return null;
+      return res.json().then(function (json) {
+        if (!res.ok) {
+          var msg = (json && json.message) ? json.message : 'Request failed (' + res.status + ')';
+          throw new Error(msg);
+        }
+        return json;
+      });
+    });
   }
 
+  /* ---- Public API service ---- */
   var DashboardApi = {
 
     isMockMode: function () { return MOCK_MODE; },
-    endpoints: ENDPOINTS,
-    setSimulatedError: function (operation) { SIMULATE_ERROR_ON = operation; },
+    endpoints: API,
+    setSimulatedError: function (op) { SIMULATE_ERROR_ON = op; },
 
-    /** Public URL of an occasion page (Member 3). Mock: derived from slug. */
-    publicPageUrl: function (occasion) {
-      return MOCK_MODE
-        ? '/p/' + occasion.slug + '  (mock — real URL from Member 3)'
-        : ENDPOINTS.publicPageUrl.replace('{slug}', occasion.slug);
+    /** URL to open the public page in a new tab. */
+    publicPageUrl: function (page) {
+      return page.shareUrl || (BASE_URL + '/p/' + page.slug);
     },
 
-    /** Creator profile. */
+    /** Creator profile — no /api/creator/me exists yet; use mock in both modes. */
     getCreatorProfile: function () {
-      if (MOCK_MODE) {
-        return mockRespond('profile', MockData.getCreatorProfile());
-      }
-      return Promise.reject(new Error('Real creator profile API not yet wired (Phase 3).'));
+      return mockRespond('profile', MockData.getCreatorProfile());
     },
 
-    /** List of the creator's occasion pages. */
-    listPages: function () {
+    /**
+     * List pages for a creator.
+     * Real: GET /api/pages?creatorEmail={email}
+     * No auth: email passed as query param (dev-only workaround).
+     */
+    listPages: function (creatorEmail) {
       if (MOCK_MODE) {
         return mockRespond('list', MockData.snapshot());
       }
-      return Promise.reject(new Error('Real list API not yet wired (Phase 3).'));
+      var email = creatorEmail || MockData.getCreatorProfile().email;
+      return apiFetch(API.PAGES + '?creatorEmail=' + encodeURIComponent(email));
     },
 
-    /** Single occasion page. */
+    /** GET /api/pages/{id} */
     getPage: function (id) {
       if (MOCK_MODE) {
         var found = MockData.find(id);
         return found
           ? mockRespond('get', JSON.parse(JSON.stringify(found)))
-          : mockRespond('get').then(function () { throw new Error('Page ' + id + ' not found.'); });
+          : Promise.reject(new Error('Page ' + id + ' not found.'));
       }
-      return Promise.reject(new Error('Real get API not yet wired (Phase 3).'));
+      return apiFetch(API.PAGE(id));
     },
 
-    /** Update (edit) a page — title, type, theme, etc. */
+    /**
+     * PUT /api/pages/{id}
+     * Body: UpdatePageRequest { title, occasionType, recipientName, senderName,
+     *                           message, eventDate, language, templateCode }
+     * occasionType must be BIRTHDAY or ANNIVERSARY.
+     */
     updatePage: function (id, changes) {
       if (MOCK_MODE) {
         var pre = mockPreflight('update'); if (pre) return pre;
         var page = MockData.find(id);
         if (!page) return Promise.reject(new Error('Page ' + id + ' not found.'));
         Object.keys(changes).forEach(function (k) { page[k] = changes[k]; });
+        page.updatedAt = new Date().toISOString();
         return mockRespond('update', JSON.parse(JSON.stringify(page)));
       }
-      return Promise.reject(new Error('Real update API not yet wired (Phase 3).'));
+      return apiFetch(API.PAGE(id), { method: 'PUT', body: changes });
     },
 
-    /** Duplicate a page (new draft copy). */
+    /** POST /api/pages/{id}/duplicate → 201 PageResponse */
     duplicatePage: function (id) {
       if (MOCK_MODE) {
         var pre = mockPreflight('duplicate'); if (pre) return pre;
@@ -131,40 +152,45 @@
         copy.id = MockData.nextId();
         copy.title = page.title + ' (Copy)';
         copy.slug = page.slug + '-copy';
-        copy.status = 'draft';
-        copy.views = 0;
-        copy.createdAt = new Date().toISOString().slice(0, 10);
+        copy.status = 'DRAFT';
+        copy.viewCount = 0;
+        copy.qrCodeUrl = null;
+        copy.publishedAt = null;
+        copy.createdAt = new Date().toISOString();
+        copy.updatedAt = new Date().toISOString();
         MockData.add(copy);
         return mockRespond('duplicate', copy);
       }
-      return Promise.reject(new Error('Real duplicate API not yet wired (Phase 3).'));
+      return apiFetch(API.DUPLICATE(id), { method: 'POST' });
     },
 
-    /** Publish a page. */
+    /** POST /api/pages/{id}/publish → PageResponse with status PUBLISHED */
     publishPage: function (id) {
       if (MOCK_MODE) {
         var pre = mockPreflight('publish'); if (pre) return pre;
         var page = MockData.find(id);
         if (!page) return Promise.reject(new Error('Page ' + id + ' not found.'));
-        page.status = 'published';
+        page.status = 'PUBLISHED';
+        page.publishedAt = new Date().toISOString();
+        page.qrCodeUrl = '/uploads/qr/' + page.slug + '.png'; // matches QrCodeService path
         return mockRespond('publish', JSON.parse(JSON.stringify(page)));
       }
-      return Promise.reject(new Error('Real publish API not yet wired (Phase 3).'));
+      return apiFetch(API.PUBLISH(id), { method: 'POST' });
     },
 
-    /** Unpublish a page (back to draft). */
+    /** POST /api/pages/{id}/unpublish → PageResponse with status DRAFT */
     unpublishPage: function (id) {
       if (MOCK_MODE) {
         var pre = mockPreflight('unpublish'); if (pre) return pre;
         var page = MockData.find(id);
         if (!page) return Promise.reject(new Error('Page ' + id + ' not found.'));
-        page.status = 'draft';
+        page.status = 'DRAFT';
         return mockRespond('unpublish', JSON.parse(JSON.stringify(page)));
       }
-      return Promise.reject(new Error('Real unpublish API not yet wired (Phase 3).'));
+      return apiFetch(API.UNPUBLISH(id), { method: 'POST' });
     },
 
-    /** Delete a page. */
+    /** DELETE /api/pages/{id} → 204 No Content */
     deletePage: function (id) {
       if (MOCK_MODE) {
         var pre = mockPreflight('delete'); if (pre) return pre;
@@ -173,7 +199,18 @@
           ? mockRespond('delete', { id: id })
           : Promise.reject(new Error('Page ' + id + ' not found.'));
       }
-      return Promise.reject(new Error('Real delete API not yet wired (Phase 3).'));
+      return apiFetch(API.PAGE(id), { method: 'DELETE' });
+    },
+
+    /** GET /api/templates — returns active templates */
+    listTemplates: function () {
+      if (MOCK_MODE) {
+        return mockRespond('templates', [
+          { code: 'birthday-classic',   name: 'Birthday Classic',   occasionType: 'BIRTHDAY' },
+          { code: 'anniversary-elegant', name: 'Anniversary Elegant', occasionType: 'ANNIVERSARY' }
+        ]);
+      }
+      return apiFetch(API.TEMPLATES);
     }
   };
 

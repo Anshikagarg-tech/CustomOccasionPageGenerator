@@ -13,8 +13,12 @@
 
   function $(sel) { return document.querySelector(sel); }
 
-  var OCCASION_TYPES = ['Birthday', 'Wedding', 'Farewell', 'Graduation', 'Corporate', 'Celebration'];
-  var THEMES = ['birthday', 'wedding', 'farewell', 'graduation', 'corporate'];
+  var OCCASION_TYPES = ['BIRTHDAY', 'ANNIVERSARY'];   // backend UpdatePageRequest allows only these
+  var LANGUAGES = ['EN', 'HI', 'HINGLISH'];           // backend UpdatePageRequest language values
+  var TEMPLATES = [                                   // codes match DataInitializer seeds
+    { code: 'birthday-classic', name: 'Birthday Classic (BIRTHDAY)' },
+    { code: 'anniversary-elegant', name: 'Anniversary Elegant (ANNIVERSARY)' }
+  ];
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -68,8 +72,10 @@
    * ------------------------------------------------------- */
   function fillSelect(select, options, selected) {
     select.innerHTML = options.map(function (o) {
-      var isSel = o === selected ? ' selected' : '';
-      return '<option value="' + esc(o) + '"' + isSel + '>' + esc(o) + '</option>';
+      var value = typeof o === 'object' ? o.code : o;
+      var label = typeof o === 'object' ? o.name : o;
+      var isSel = value === selected ? ' selected' : '';
+      return '<option value="' + esc(value) + '"' + isSel + '>' + esc(label) + '</option>';
     }).join('');
   }
 
@@ -80,9 +86,21 @@
     var typeSelect = $('#editType');
     var themeSelect = $('#editTheme');
 
-    fillSelect(typeSelect, OCCASION_TYPES, page.type);
-    fillSelect(themeSelect, THEMES, page.theme);
+    fillSelect(typeSelect, OCCASION_TYPES, page.occasionType);
+    fillSelect(themeSelect, TEMPLATES, page.templateCode);
     titleInput.value = page.title;
+
+    // Recipient input is part of the real UpdatePageRequest; prefill it.
+    if (!$('#editRecipient')) {
+      var recip = document.createElement('div');
+      recip.className = 'form-field';
+      recip.innerHTML =
+        '<label class="form-label" for="editRecipient">Recipient name</label>' +
+        '<input class="form-input" type="text" id="editRecipient">';
+      titleInput.parentElement.parentElement.insertBefore(
+        recip, titleInput.parentElement.nextSibling);
+    }
+    $('#editRecipient').value = page.recipientName || '';
 
     modal.hidden = false;
     titleInput.focus();
@@ -101,19 +119,27 @@
       e.preventDefault();
       var changes = {
         title: titleInput.value.trim(),
-        type: typeSelect.value,
-        theme: themeSelect.value
+        occasionType: typeSelect.value,
+        templateCode: themeSelect.value,
+        recipientName: $('#editRecipient').value.trim()
       };
       if (!changes.title) {
         Notifications.error('Title cannot be empty.');
         titleInput.focus();
         return;
       }
+      if (!changes.recipientName) {
+        Notifications.error('Recipient name is required by the backend.');
+        $('#editRecipient').focus();
+        return;
+      }
       DashboardApi.updatePage(page.id, changes)
         .then(function () {
           close();
           Notifications.success('"' + changes.title + '" updated. ' +
-            'Mock mode: saved to this browser session only.');
+            (DashboardApi.isMockMode()
+              ? 'Mock mode: saved to this browser session only.'
+              : 'Saved on the server.'));
           DashboardActions._refresh();
         })
         .catch(function (err) {
@@ -128,28 +154,43 @@
     document.addEventListener('keydown', onKey);
   }
 
-  /* ---------------------------------------------------------
-   * Mock public-page preview (Member 3's route not integrated)
-   * ------------------------------------------------------- */
-  function openMockPublicPage(page) {
+  function openPublicPage(page) {
+    // Real: shareUrl is built by PageResponse.fromEntity as {base}/p/{slug}
+    // Mock: same value is set in mock-data.js
+    var shareUrl = DashboardApi.publicPageUrl(page);
+    var isMock = DashboardApi.isMockMode();
+
+    if (!isMock) {
+      // Real integration — just open the actual URL
+      var win = window.open(shareUrl, '_blank');
+      if (!win) {
+        Notifications.info('Pop-up blocked. Direct URL: ' + shareUrl);
+      }
+      return;
+    }
+
+    // Mock preview: a labelled placeholder page
     var html =
       '<!DOCTYPE html><html><head><meta charset="utf-8">' +
       '<title>' + esc(page.title) + ' — Mock Preview</title>' +
       '<style>body{font-family:Segoe UI,system-ui,sans-serif;background:#f3f5f9;' +
       'display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}' +
       '.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:40px 48px;' +
-      'max-width:420px;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.12)}' +
+      'max-width:460px;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.12)}' +
       'h1{margin:0 0 6px;font-size:22px;color:#1e293b}' +
-      '.muted{color:#64748b;font-size:14px;margin:2px 0}' +
-      '.badge{display:inline-block;margin-top:18px;padding:4px 12px;background:#fffbeb;' +
+      '.row{color:#64748b;font-size:13px;margin:3px 0}' +
+      '.badge{display:inline-block;margin-top:18px;padding:5px 12px;background:#fffbeb;' +
       'border:1px solid #d97706;color:#92400e;font-size:11px;font-weight:700;' +
       'letter-spacing:1px;border-radius:6px}</style></head><body>' +
       '<div class="card">' +
         '<h1>' + esc(page.title) + '</h1>' +
-        '<p class="muted">' + esc(page.type) + ' &middot; theme: ' + esc(page.theme) + '</p>' +
-        '<p class="muted">/' + esc(page.slug) + '</p>' +
-        '<p class="muted">Status: ' + esc(page.status) + '</p>' +
-        '<span class="badge">MOCK PREVIEW — MEMBER 3 PUBLIC PAGE NOT INTEGRATED</span>' +
+        '<p class="row">Recipient: <strong>' + esc(page.recipientName) + '</strong></p>' +
+        '<p class="row">Type: ' + esc(page.occasionType) + '</p>' +
+        '<p class="row">Template: ' + esc(page.templateName || page.templateCode) + '</p>' +
+        '<p class="row">URL: /p/' + esc(page.slug) + '</p>' +
+        '<p class="row">Status: ' + esc(page.status) + '</p>' +
+        (page.qrCodeUrl ? '<p class="row"><a href="' + esc(page.qrCodeUrl) + '">Download QR code</a></p>' : '') +
+        '<span class="badge">MOCK PREVIEW — real page served by PublicPageController at /p/{slug}</span>' +
       '</div></body></html>';
 
     var win = window.open('', '_blank');
@@ -158,9 +199,8 @@
       win.document.close();
     } else {
       Notifications.info(
-        'The pop-up preview was blocked by the browser. The real public page ' +
-        '"/p/' + page.slug + '" will be available once Member 3\'s public-page ' +
-        'route is integrated (not available in the Phase 1 mock version).');
+        'Pop-up blocked. Real URL will be: ' + shareUrl +
+        ' (served by PublicPageController once backend is merged).');
     }
   }
 
@@ -181,11 +221,11 @@
       return this._getPage(Number(id));
     },
 
-    /** View: open the mock public-page preview. */
+    /** View: open public page (real shareUrl or mock preview). */
     view: function (id) {
       var page = this.findById(id);
       if (!page) return;
-      openMockPublicPage(page);
+      openPublicPage(page);
     },
 
     /** Edit: temporary mock editing modal (Phase 1). */
