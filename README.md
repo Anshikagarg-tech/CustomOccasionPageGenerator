@@ -92,3 +92,4 @@ The project is developed collaboratively, with responsibilities divided across:
 ---
 
 *Developed as a collaborative academic software engineering project.*
+ the feature works perfectly on the above endpoints
