@@ -1,3 +1,7 @@
+ member-1-frontend
+frontend/node_modules/
+frontend/dist/
+backend/target/
 target/
 uploads/*
 !.gitkeep
@@ -6,4 +10,5 @@ uploads/*
 .settings/
 .idea/
 *.iml
+ main
 .env
