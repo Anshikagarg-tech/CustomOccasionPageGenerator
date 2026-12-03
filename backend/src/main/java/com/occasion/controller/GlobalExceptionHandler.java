@@ -17,7 +17,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity> handleValidationErrors(MethodArgumentNotValidException ex) {
+    public ResponseEntity handleValidationErrors(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity> handleIllegalArgument(IllegalArgumentException ex) {
+    public ResponseEntity handleIllegalArgument(IllegalArgumentException ex) {
         String message = ex.getMessage() != null ? ex.getMessage() : "Invalid request";
         HttpStatus status = message.toLowerCase(Locale.ROOT).contains("not found")
                 ? HttpStatus.NOT_FOUND
@@ -39,14 +39,14 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+    public ResponseEntity handleMaxUploadSize(MaxUploadSizeExceededException ex) {
         HttpStatus status = HttpStatus.PAYLOAD_TOO_LARGE;
         return ResponseEntity.status(status)
                 .body(buildErrorBody(status, "Uploaded file exceeds the 10 MB maximum limit"));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity> handleGenericException(Exception ex) {
+    public ResponseEntity handleGenericException(Exception ex) {
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
         String message = ex.getMessage() != null ? ex.getMessage() : "Unexpected server error";
         return ResponseEntity.status(status).body(buildErrorBody(status, message));
