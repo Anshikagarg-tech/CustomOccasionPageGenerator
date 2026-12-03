@@ -1,0 +1,14 @@
+ member-1-frontend
+frontend/node_modules/
+frontend/dist/
+backend/target/
+target/
+uploads/*
+!.gitkeep
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+ main
+.env

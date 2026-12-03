@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${page.language.name().toLowerCase()}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A personal occasion page">
+    <title th:text="${page.title}">Occasion celebration</title>
+    <link rel="stylesheet" th:href="@{/css/occasion.css}">
+    <style>:root { --page-bg: #171717; --page-fg: #f5e5b8; --page-accent: #c7a45b; }</style>
+</head>
+<body class="theme-premium">
+  <main class="occasion-card">
+    <div class="eyebrow">A SPECIAL CELEBRATION</div>
+    <div class="decor" aria-hidden="true">✦</div>
+    <h1 th:text="${page.title}">A celebration worth remembering</h1>
+    <p class="message" th:text="${page.message}">Your personal message appears here.</p>
+    <section class="photo-gallery" th:if="${!page.media.isEmpty()}" aria-label="Celebration photos">
+      <img th:each="photo : ${page.media}" th:src="@{/api/media/{id}(id=${photo.id})}" alt="Shared celebration memory">
+    </section>
+    <footer th:if="${page.creatorName != null and !page.creatorName.isBlank()}">
+      Made with care by <span th:text="${page.creatorName}">Creator</span>
+    </footer>
+  </main>
+  <script>/* No autoplay or forced motion: respects reduced-motion preferences. */</script>
+</body>
+</html>

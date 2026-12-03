@@ -1,0 +1,15 @@
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: 28px 16px; display: grid; place-items: center; background: var(--page-bg); color: var(--page-fg); font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+.occasion-card { width: min(760px, 100%); padding: clamp(24px, 6vw, 58px); text-align: center; border: 1px solid color-mix(in srgb, var(--page-accent), transparent 45%); border-radius: 26px; background: color-mix(in srgb, var(--page-bg), white 8%); box-shadow: 0 18px 55px #00000014; }
+.eyebrow { letter-spacing: .22em; font-size: .72rem; font-weight: 700; color: var(--page-accent); }
+.decor { margin: 22px 0 8px; font-size: 3rem; color: var(--page-accent); }
+h1 { margin: 10px auto 18px; font-family: Georgia, serif; font-size: clamp(2rem, 7vw, 4rem); line-height: 1.12; overflow-wrap: anywhere; }
+.message { max-width: 590px; margin: 0 auto; white-space: pre-wrap; line-height: 1.8; font-size: clamp(1rem, 2.5vw, 1.2rem); }
+.photo-gallery { margin: 30px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.photo-gallery img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 16px; }
+footer { margin-top: 32px; font-size: .9rem; opacity: .8; }
+.theme-romantic .occasion-card { border-radius: 34px; }
+.theme-premium .occasion-card { border-width: 2px; }
+.theme-colorful .occasion-card { border-radius: 12px 34px 12px 34px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
