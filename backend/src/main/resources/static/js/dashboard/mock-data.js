@@ -1,8 +1,8 @@
-/**
+﻿/**
  * ============================================================
- * mock-data.js — TEMPORARY MOCK DATA (Phase 1, aligned to
+ * mock-data.js â€” TEMPORARY MOCK DATA (Phase 1, aligned to
  * the real backend PageResponse contract in Phase 3 prep)
- * Owner: Member 4 — Creator Dashboard
+ * Owner: Member 4 â€” Creator Dashboard
  *
  * !! MOCK MODE !!
  * This dataset exists ONLY because the backend is not yet
@@ -42,7 +42,7 @@
       createdAt: '2025-02-03T10:15:30', updatedAt: '2025-02-04T09:00:00',
       publishedAt: '2025-02-04T09:00:00',
       creatorId: 1, creatorName: 'Asha Perera', creatorEmail: CREATOR_PROFILE.email,
-      templateCode: 'birthday-classic', templateName: 'Birthday Classic',
+      templateCode: 'classic-celebration', templateName: 'Classic Celebration',
       viewCount: 412
     },
     {
@@ -56,7 +56,7 @@
       createdAt: '2025-02-10T14:22:00', updatedAt: '2025-02-11T08:30:00',
       publishedAt: '2025-02-11T08:30:00',
       creatorId: 1, creatorName: 'Asha Perera', creatorEmail: CREATOR_PROFILE.email,
-      templateCode: 'anniversary-elegant', templateName: 'Anniversary Elegant',
+      templateCode: 'polaroid-memories', templateName: 'Polaroid Memories',
       viewCount: 1284
     },
     {
@@ -70,7 +70,7 @@
       createdAt: '2025-02-18T11:05:00', updatedAt: '2025-02-18T11:05:00',
       publishedAt: null,
       creatorId: 1, creatorName: 'Asha Perera', creatorEmail: CREATOR_PROFILE.email,
-      templateCode: 'anniversary-elegant', templateName: 'Anniversary Elegant',
+      templateCode: 'polaroid-memories', templateName: 'Polaroid Memories',
       viewCount: 0
     },
     {
@@ -84,7 +84,7 @@
       createdAt: '2025-02-25T16:40:00', updatedAt: '2025-02-25T16:40:00',
       publishedAt: null,
       creatorId: 1, creatorName: 'Asha Perera', creatorEmail: CREATOR_PROFILE.email,
-      templateCode: 'birthday-classic', templateName: 'Birthday Classic',
+      templateCode: 'classic-celebration', templateName: 'Classic Celebration',
       viewCount: 0
     },
     {
@@ -98,7 +98,7 @@
       createdAt: '2025-03-01T09:12:00', updatedAt: '2025-03-02T10:00:00',
       publishedAt: '2025-03-02T10:00:00',
       creatorId: 1, creatorName: 'Asha Perera', creatorEmail: CREATOR_PROFILE.email,
-      templateCode: 'anniversary-elegant', templateName: 'Anniversary Elegant',
+      templateCode: 'minimal-elegance', templateName: 'Minimal Elegance',
       viewCount: 377
     },
     {
@@ -112,7 +112,7 @@
       createdAt: '2025-03-05T13:55:00', updatedAt: '2025-03-05T13:55:00',
       publishedAt: null,
       creatorId: 1, creatorName: 'Asha Perera', creatorEmail: CREATOR_PROFILE.email,
-      templateCode: 'birthday-classic', templateName: 'Birthday Classic',
+      templateCode: 'classic-celebration', templateName: 'Classic Celebration',
       viewCount: 0
     }
   ];

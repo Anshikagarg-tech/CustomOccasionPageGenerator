@@ -206,8 +206,9 @@
     listTemplates: function () {
       if (MOCK_MODE) {
         return mockRespond('templates', [
-          { code: 'birthday-classic',   name: 'Birthday Classic',   occasionType: 'BIRTHDAY' },
-          { code: 'anniversary-elegant', name: 'Anniversary Elegant', occasionType: 'ANNIVERSARY' }
+          { code: 'classic-celebration', name: 'Classic Celebration', occasionType: 'ALL' },
+          { code: 'polaroid-memories', name: 'Polaroid Memories', occasionType: 'ALL' },
+          { code: 'minimal-elegance', name: 'Minimal Elegance', occasionType: 'ALL' }
         ]);
       }
       return apiFetch(API.TEMPLATES);

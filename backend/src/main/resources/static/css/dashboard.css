@@ -277,8 +277,9 @@ body {
   height: 6px;
   background: var(--color-primary);
 }
-.occasion-card__accent--birthday-classic { background: #ec4899; }
-.occasion-card__accent--anniversary-elegant { background: #8b5cf6; }
+.occasion-card__accent--classic-celebration { background: #ec4899; }
+.occasion-card__accent--polaroid-memories { background: #8b5cf6; }
+.occasion-card__accent--minimal-elegance { background: #0ea5e9; }
 .occasion-card__accent--default { background: var(--color-primary); }
 
 .occasion-card__body { padding: 16px; flex: 1; }

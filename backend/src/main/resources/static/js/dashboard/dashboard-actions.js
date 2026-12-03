@@ -16,8 +16,9 @@
   var OCCASION_TYPES = ['BIRTHDAY', 'ANNIVERSARY'];   // backend UpdatePageRequest allows only these
   var LANGUAGES = ['EN', 'HI', 'HINGLISH'];           // backend UpdatePageRequest language values
   var TEMPLATES = [                                   // codes match DataInitializer seeds
-    { code: 'birthday-classic', name: 'Birthday Classic (BIRTHDAY)' },
-    { code: 'anniversary-elegant', name: 'Anniversary Elegant (ANNIVERSARY)' }
+    { code: 'classic-celebration', name: 'Classic Celebration' },
+    { code: 'polaroid-memories', name: 'Polaroid Memories' },
+    { code: 'minimal-elegance', name: 'Minimal Elegance' }
   ];
 
   function esc(value) {
