@@ -178,6 +178,8 @@ The Creator Dashboard provides a centralized interface for managing personalized
 - **Responsive Design:** Offers a user-friendly experience across desktop and mobile screens.
 
 ### Dashboard Implementation
+The dashboard is developed using HTML, CSS, and JavaScript. It currently uses mock data to demonstrate page management workflows and interactive functionality independently of backend API integration.
+
 
 
 
